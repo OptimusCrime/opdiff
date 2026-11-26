@@ -28,6 +28,7 @@ struct SettingsView: View {
             Section {
                 Toggle("Refresh automatically when files change", isOn: $model.autoRefresh)
                 Toggle("Hide whitespace changes", isOn: $model.ignoreWhitespace)
+                Toggle("Show Markdown files rendered by default", isOn: $model.renderMarkdownByDefault)
             }
             Section {
                 Picker("Diff algorithm", selection: $model.diffAlgorithm) {

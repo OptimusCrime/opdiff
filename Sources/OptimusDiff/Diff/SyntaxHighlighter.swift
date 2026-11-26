@@ -68,6 +68,40 @@ actor SyntaxHighlighter {
         return result
     }
 
+    /// Highlighted standalone snippets (Markdown code blocks), keyed by language, theme and code.
+    private var snippets: [SnippetKey: AttributedString] = [:]
+    private var languages: Set<String>?
+
+    private struct SnippetKey: Hashable {
+        let code: String
+        let language: String
+        let dark: Bool
+    }
+
+    /// A standalone snippet, e.g. a fenced code block. `language` is the fence's info string
+    /// ("swift", "js", "shell"); nil for an unknown language or an oversized snippet.
+    func highlight(code: String, language: String, dark: Bool) -> AttributedString? {
+        guard let engine = engine(dark: dark), code.utf8.count < 200_000 else { return nil }
+        let name = language.split(separator: " ").first.map { $0.lowercased() } ?? ""
+        let known = languages ?? Set(engine.supportedLanguages())
+        languages = known
+        guard let resolved = Self.extensions[name] ?? Self.fenceAliases[name] ?? (known.contains(name) ? name : nil)
+        else { return nil }
+        let key = SnippetKey(code: code, language: resolved, dark: dark)
+        if let cached = snippets[key] { return cached }
+        let source = Self.displayText(code)
+        guard let rendered = engine.highlight(source, as: resolved), rendered.string == source else { return nil }
+        let result = Self.convert(rendered, range: NSRange(location: 0, length: rendered.length))
+        if snippets.count > 500 { snippets.removeAll() }
+        snippets[key] = result
+        return result
+    }
+
+    private static let fenceAliases: [String: String] = [
+        "shell": "bash", "console": "bash", "sh": "bash", "objc": "objectivec", "objective-c": "objectivec",
+        "c++": "cpp", "c#": "csharp", "golang": "go", "html": "xml", "jsonl": "json", "yml": "yaml",
+    ]
+
     /// Highlights the lines as one snippet and splits the result back into lines.
     /// Returns nil for any line whose text didn't survive the round trip unchanged.
     private func highlightLines(_ lines: [String], engine: Highlighter, language: String) -> [AttributedString?] {

@@ -31,6 +31,7 @@ There are plenty of similar tools: git GUIs, IDE diff views, `git difftool` setu
 - Unified or split view, "Viewed" checkboxes, commit list, renames/binary/new/deleted files
 - Syntax highlighting for ~190 languages (GitHub light/dark themes), done lazily as files scroll into view
 - **Word-level highlighting** of what changed inside a modified line
+- **Rendered Markdown**: switch a `.md` file from Source to Rendered to read it as a document (headings, lists, tables, code blocks…) with added and removed blocks, list items and table rows highlighted, and changed words marked. The ± button hides the change colouring to read the file plainly. Anything not supported yet is shown as its Markdown source. Settings can open Markdown files rendered by default
 - **More context** / **Full file** buttons on each file
 - **Find in diff** (⌘F) across every file
 - Keyboard navigation between changes and comments (see below)

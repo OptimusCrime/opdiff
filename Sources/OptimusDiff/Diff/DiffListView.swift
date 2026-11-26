@@ -29,6 +29,7 @@ struct DiffListView: View {
                                     guard !model.isCollapsed(file), !model.isLargeHidden(file) else { return }
                                     await model.ensureHighlighted(file, dark: colorScheme == .dark)
                                 }
+                                .task(id: model.markdownTaskID(file)) { await model.ensureMarkdownLoaded(file) }
                         }
                     }
                 }
@@ -103,6 +104,8 @@ struct DiffListView: View {
         if !model.isCollapsed(file) {
             if file.isBinary {
                 NoteRow(text: "Binary file not shown.")
+            } else if model.isRenderedMarkdown(file), !model.isLargeHidden(file) {
+                MarkdownFileRows(file: file, model: model)
             } else if file.hunks.isEmpty {
                 NoteRow(text: file.status == .renamed ? "File renamed without changes." : "No content changes.")
             } else if model.isLargeHidden(file) {
@@ -302,6 +305,7 @@ private struct FileHeader: View {
                 AnnotationBadge(count: annotations.count, kind: strongest)
             }
             Spacer()
+            if model.offersRenderedMarkdown(file) { MarkdownModeToggle(file: file, model: model) }
             Toggle("Viewed", isOn: Binding(get: { model.isViewed(file) }, set: { model.setViewed(file, $0) }))
                 .toggleStyle(.checkbox)
             Menu {
@@ -336,7 +340,7 @@ private struct FileHeader: View {
     }
 }
 
-private struct NoteRow: View {
+struct NoteRow: View {
     let text: String
     var action: (String, () -> Void)?
 

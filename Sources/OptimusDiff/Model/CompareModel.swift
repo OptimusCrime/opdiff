@@ -130,6 +130,16 @@ final class CompareModel {
     var questionDraft: QuestionDraft?
     @ObservationIgnored var questionsLoadedKey: String?
 
+    /// Markdown files: per-file Source/Rendered choice, overriding `renderMarkdownByDefault`.
+    var markdownRendered: [String: Bool] = [:]
+    /// Rendered Markdown files shown as a plain document, without change colouring.
+    var markdownHidingChanges: Set<String> = []
+    /// Diffed Markdown documents by file id, tagged with the key they were made for.
+    var markdownDocuments: [String: RenderedMarkdown] = [:]
+    var renderMarkdownByDefault = UserDefaults.standard.bool(forKey: "renderMarkdownByDefault") {
+        didSet { UserDefaults.standard.set(renderMarkdownByDefault, forKey: "renderMarkdownByDefault") }
+    }
+
     @ObservationIgnored var watcher: RepoWatcher?
     @ObservationIgnored var changedPaths: Set<String> = []
     @ObservationIgnored var watchDebounce: Task<Void, Never>?

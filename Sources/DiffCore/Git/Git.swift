@@ -236,6 +236,12 @@ public enum Git {
         return DiffParser.parse(try run(args, in: repo)).first { $0.path == path }
     }
 
+    /// A file's contents at `ref` (`git show ref:path`), for rendering a whole file. `path` is
+    /// relative to the repository root.
+    public static func fileContents(repo: URL, ref: String, path: String) throws -> String {
+        String(decoding: try run(["show", "--no-textconv", "\(ref):\(path)"], in: repo), as: UTF8.self)
+    }
+
     /// The paths (relative to the repo) that .gitignore excludes.
     public static func ignoredPaths(_ paths: [String], in repo: URL) -> Set<String> {
         guard !paths.isEmpty else { return [] }
