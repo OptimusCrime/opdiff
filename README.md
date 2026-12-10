@@ -49,6 +49,26 @@ The review runs your `claude` command (or a shell alias for it, set in the Ask C
 
 ## Install
 
+### Download
+
+Get `OptimusDiff-<version>.dmg` from the [latest release](https://github.com/OptimusCrime/opdiff/releases/latest), open it and drag **OptimusDiff** to **Applications**. It runs on macOS 14 or later, on Apple Silicon and Intel.
+
+The app isn't signed with an Apple Developer ID, so macOS blocks the first launch. Either open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**, or clear the quarantine flag:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/OptimusDiff.app
+```
+
+To get the `opdiff` command (and `git opdiff`), link the launcher that ships inside the app onto your PATH:
+
+```sh
+mkdir -p ~/.local/bin
+ln -sf /Applications/OptimusDiff.app/Contents/Resources/opdiff ~/.local/bin/opdiff
+ln -sf opdiff ~/.local/bin/git-opdiff
+```
+
+### From source
+
 ```sh
 make install            # builds OptimusDiff.app → /Applications, the opdiff command → ~/.local/bin
 make install PREFIX=/usr/local/bin   # if ~/.local/bin isn't on your PATH
@@ -111,7 +131,10 @@ make format              # format the code with swift-format (ships with Xcode /
 make lint                # check formatting without changing files
 make check               # lint + build + test
 make icon                # regenerate Resources/AppIcon.icns from scripts/make-icon.swift
+make dmg VERSION=1.2.3   # universal app in build/OptimusDiff-1.2.3.dmg, as released
 ```
+
+CI runs `make check` on every push and pull request. To release, push a version tag (`git tag v1.2.3 && git push origin v1.2.3`): the release workflow builds the DMG and publishes it as a GitHub release.
 
 Code style is defined in `.swift-format` (4-space indent, 120 columns). Run `make format` before committing.
 
@@ -129,7 +152,7 @@ Code layout:
   - `Toolbar/`: branch and commit pickers
   - `Find/`, `Navigation/` (keyboard navigation, open in editor), `Review/`, `Questions/`, `AutoRefresh/`, `Settings/`
   - `Shared/`: small reusable views and helpers
-- `scripts/`: `.app` bundling script and the `opdiff` command-line launcher
+- `scripts/`: `.app` and `.dmg` build scripts and the `opdiff` command-line launcher
 
 Syntax highlighting is provided by [HighlighterSwift](https://github.com/smittytone/HighlighterSwift) (MIT), which bundles [highlight.js](https://highlightjs.org) (BSD-3-Clause).
 
