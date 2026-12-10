@@ -38,10 +38,16 @@ extension CompareModel {
 
     // MARK: Change colouring
 
-    func showsMarkdownChanges(_ file: FileDiff) -> Bool { !markdownHidingChanges.contains(file.id) }
+    /// The per-file choice, or by default: off when the whole file is new, deleted or rewritten
+    /// (colouring would mark everything), on otherwise.
+    func showsMarkdownChanges(_ file: FileDiff) -> Bool {
+        if let choice = markdownShowsChanges[file.id] { return choice }
+        if file.status == .added || file.status == .deleted { return false }
+        return renderedMarkdown(file)?.document?.isEntirelyChanged != true
+    }
 
     func setShowsMarkdownChanges(_ file: FileDiff, _ shows: Bool) {
-        if shows { markdownHidingChanges.remove(file.id) } else { markdownHidingChanges.insert(file.id) }
+        markdownShowsChanges[file.id] = shows
     }
 
     // MARK: Loading

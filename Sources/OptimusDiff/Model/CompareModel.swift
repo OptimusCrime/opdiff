@@ -132,11 +132,12 @@ final class CompareModel {
 
     /// Markdown files: per-file Source/Rendered choice, overriding `renderMarkdownByDefault`.
     var markdownRendered: [String: Bool] = [:]
-    /// Rendered Markdown files shown as a plain document, without change colouring.
-    var markdownHidingChanges: Set<String> = []
+    /// Rendered Markdown files: per-file change colouring choice, overriding the default
+    /// (see `showsMarkdownChanges`).
+    var markdownShowsChanges: [String: Bool] = [:]
     /// Diffed Markdown documents by file id, tagged with the key they were made for.
     var markdownDocuments: [String: RenderedMarkdown] = [:]
-    var renderMarkdownByDefault = UserDefaults.standard.bool(forKey: "renderMarkdownByDefault") {
+    var renderMarkdownByDefault = UserDefaults.standard.object(forKey: "renderMarkdownByDefault") as? Bool ?? true {
         didSet { UserDefaults.standard.set(renderMarkdownByDefault, forKey: "renderMarkdownByDefault") }
     }
 

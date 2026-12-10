@@ -54,4 +54,13 @@ final class MarkdownPlainTests: XCTestCase {
         let source = "# A\n\n1. one\n2. two\n"
         XCTAssertEqual(plain(source, source), MarkdownParser.parse(source))
     }
+
+    func testEntirelyChanged() {
+        XCTAssertTrue(MarkdownDiff.diff(old: nil, new: "# New\n\ntext\n").isEntirelyChanged)
+        XCTAssertTrue(MarkdownDiff.diff(old: "# Gone\n", new: nil).isEntirelyChanged)
+        XCTAssertTrue(MarkdownDiff.diff(old: "Old para.\n\n- a\n", new: "Something else.\n\n- b\n").isEntirelyChanged)
+        XCTAssertFalse(MarkdownDiff.diff(old: "# T\n\nold\n", new: "# T\n\nnew\n").isEntirelyChanged)
+        XCTAssertFalse(MarkdownDiff.diff(old: "- a\n- b\n", new: "- a\n- c\n").isEntirelyChanged)
+        XCTAssertFalse(MarkdownDiff.diff(old: "", new: "").isEntirelyChanged)
+    }
 }

@@ -38,3 +38,20 @@ extension MarkdownDocument {
 
     private static func plain(_ text: MarkdownText) -> MarkdownText { MarkdownText(text.inlines) }
 }
+
+extension MarkdownDocument {
+    /// True when nothing in the document survived the change: every block (and, inside a
+    /// matched list, every item) is added or removed. A new, deleted or fully rewritten file:
+    /// change colouring would mark everything, so it adds nothing. False for an empty document.
+    public var isEntirelyChanged: Bool {
+        !blocks.isEmpty && !blocks.contains(where: Self.keepsContent)
+    }
+
+    private static func keepsContent(_ block: MarkdownBlock) -> Bool {
+        guard block.change == .unchanged else { return false }
+        if case .list(let list) = block.kind {
+            return list.items.contains { $0.change == .unchanged }
+        }
+        return true
+    }
+}
