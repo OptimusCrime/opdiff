@@ -8,6 +8,13 @@ A small native macOS app for reviewing the diff between two branches before open
 
 Requires macOS 14+ and Xcode / Command Line Tools.
 
+<p align="center">
+  <a href="docs/screenshot-2.png"><img src="docs/screenshot-2.png" width="49%" alt="OptimusDiff showing a commit's changes: file tree on the left, syntax-highlighted unified diff on the right"></a>
+  <a href="docs/screenshot-1.png"><img src="docs/screenshot-1.png" width="49%" alt="A README.md diff in the Rendered Markdown view, with the added list item highlighted"></a>
+  <br>
+  <sub><i>Left: a commit's changes with syntax highlighting. Right: a Markdown file in the Rendered view. Click to enlarge.</i></sub>
+</p>
+
 ## Why
 
 OptimusDiff exists to make it as easy as possible to review your own changes before opening a pull request. Run `opdiff` in a repository and you see everything the branch changes (committed, uncommitted and untracked) in one window, the way the pull request will look.
